@@ -1,7 +1,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
+import app from '@/lib/firebase';
 import {
   autoGenerateSchedule,
   AutoGenerateScheduleInput,
@@ -62,12 +64,32 @@ const conflictingScheduleForTesting = {
     ]
 }
 
+const getUserRole = (email: string | null) => {
+  if (!email) return "Guest";
+  if (email === "admin@example.com") return "Admin";
+  if (email === "teacher@example.com") return "Teacher";
+  if (email === "student@example.com") return "Student";
+  return "User";
+};
+
 export default function DashboardPage() {
   const [schedule, setSchedule] = useState<AutoGenerateScheduleOutput | null>(null);
   const [conflicts, setConflicts] = useState<DetectScheduleConflictsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isCheckingConflicts, setIsCheckingConflicts] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const auth = getAuth(app);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, [auth]);
+
+  const userRole = getUserRole(user?.email || null);
+
 
   const handleGenerateSchedule = async () => {
     setIsLoading(true);
@@ -92,11 +114,11 @@ export default function DashboardPage() {
     setConflicts(null);
     try {
       // To test the conflict UI, you can uncomment the line below
-      // const scheduleData = conflictingScheduleForTesting.schedule;
-      const scheduleData = schedule.schedule;
+      // const scheduleData = conflictingScheduleForTesting;
+      const scheduleData = schedule;
 
       const input: DetectScheduleConflictsInput = {
-        scheduleData: JSON.stringify(scheduleData),
+        scheduleData: JSON.stringify(scheduleData.schedule),
       };
       const result = await detectScheduleConflicts(input);
       setConflicts(result);
@@ -160,10 +182,10 @@ export default function DashboardPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-headline">
-              Scheduling Dashboard
+              {userRole} Dashboard
             </h1>
             <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-              Generate, view, and manage your school's timetable with the power of AI.
+              Welcome, {user?.displayName || user?.email}! Generate, view, and manage your school's timetable.
             </p>
           </div>
 
@@ -220,6 +242,7 @@ export default function DashboardPage() {
                   </TabsList>
                   <TabsContent value="class" className="mt-4">{renderScheduleTable(schedule.schedule, 'class')}</TabsContent>
                   <TabsContent value="teacher" className="mt-4">{renderScheduleTable(schedule.schedule, 'teacher')}</TabsContent>
+
                   <TabsContent value="room" className="mt-4">{renderScheduleTable(schedule.schedule, 'room')}</TabsContent>
                 </Tabs>
               </CardContent>

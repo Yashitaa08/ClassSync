@@ -2,19 +2,35 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, Menu, LayoutDashboard } from "lucide-react";
+import { BookOpenCheck, Menu, LayoutDashboard, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useState, useEffect } from "react";
 import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import app from "@/lib/firebase";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const navLinks = [
   { href: "#features", label: "Features" },
   { href: "#viewer", label: "Viewer" },
   { href: "#chat", label: "Chat" },
 ];
+
+const getUserRole = (email: string | null) => {
+  if (!email) return "Guest";
+  if (email === "admin@example.com") return "Admin";
+  if (email === "teacher@example.com") return "Teacher";
+  if (email === "student@example.com") return "Student";
+  return "User";
+};
 
 const Header = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -27,6 +43,12 @@ const Header = () => {
     });
     return () => unsubscribe();
   }, [auth]);
+
+  const userRole = getUserRole(user?.email || null);
+
+  const handleLogout = () => {
+    auth.signOut();
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -94,12 +116,27 @@ const Header = () => {
           <nav className="flex items-center gap-2">
             <ModeToggle />
             {user ? (
-                 <Button asChild>
-                    <Link href="/dashboard">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary" size="icon" className="rounded-full">
+                    <UserCircle className="h-5 w-5" />
+                    <span className="sr-only">Toggle user menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>My Account ({userRole})</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                     <Link href="/dashboard">
                         <LayoutDashboard className="mr-2 h-4 w-4" />
                         Dashboard
                     </Link>
-                </Button>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleLogout}>
+                    Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
                 <>
                 <Button asChild variant="secondary" className="hidden sm:inline-flex">

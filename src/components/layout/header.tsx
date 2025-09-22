@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, Menu, LayoutDashboard, UserCircle, Calendar } from "lucide-react";
+import { BookOpenCheck, Menu, LayoutDashboard, UserCircle, Calendar, BarChart2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -71,6 +71,11 @@ const Header = () => {
                 {link.label}
               </Link>
             ))}
+             {user && (
+              <Link href="/reports" className="transition-colors hover:text-primary">
+                Reports
+              </Link>
+            )}
           </nav>
         </div>
 
@@ -109,6 +114,10 @@ const Header = () => {
                           <Calendar className="mr-2 h-4 w-4" />
                           Calendar
                       </Link>
+                      <Link href="/reports" onClick={() => setIsSheetOpen(false)} className="flex items-center transition-colors hover:text-primary">
+                          <BarChart2 className="mr-2 h-4 w-4" />
+                          Reports
+                      </Link>
                     </>
                   )}
                 </div>
@@ -143,6 +152,12 @@ const Header = () => {
                      <Link href="/calendar" className="flex items-center">
                         <Calendar className="mr-2 h-4 w-4" />
                         Calendar
+                    </Link>
+                  </DropdownMenuItem>
+                   <DropdownMenuItem asChild>
+                     <Link href="/reports" className="flex items-center">
+                        <BarChart2 className="mr-2 h-4 w-4" />
+                        Reports
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleLogout}>

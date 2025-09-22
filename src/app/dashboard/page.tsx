@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -222,7 +221,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={handleGenerateSchedule} disabled={isLoading || !user} className="w-full">
+                <Button onClick={handleGenerateSchedule} disabled={isLoading} className="w-full">
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Generate Schedule'}
                   {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
                 </Button>

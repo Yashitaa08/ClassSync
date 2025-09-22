@@ -57,23 +57,31 @@ const AutoGenerateScheduleOutputSchema = z.object({
 
 export type AutoGenerateScheduleOutput = z.infer<typeof AutoGenerateScheduleOutputSchema>;
 
+const InternalPromptInputSchema = z.object({
+    teachers: z.string(),
+    rooms: z.string(),
+    subjects: z.string(),
+    sections: z.string(),
+    timeSlots: z.string(),
+});
+
 export async function autoGenerateSchedule(input: AutoGenerateScheduleInput): Promise<AutoGenerateScheduleOutput> {
   return autoGenerateScheduleFlow(input);
 }
 
 const autoGenerateSchedulePrompt = ai.definePrompt({
   name: 'autoGenerateSchedulePrompt',
-  input: {schema: AutoGenerateScheduleInputSchema},
+  input: {schema: InternalPromptInputSchema},
   output: {schema: AutoGenerateScheduleOutputSchema},
   prompt: `You are a timetable scheduling assistant. Your task is to generate a conflict-free schedule based on the provided data.
 
 Here is the information you have to work with:
 
-Teachers: {{{JSON.stringify teachers}}}
-Rooms: {{{JSON.stringify rooms}}}
-Subjects: {{{JSON.stringify subjects}}}
-Sections: {{{JSON.stringify sections}}}
-Time Slots: {{{JSON.stringify timeSlots}}}
+Teachers: {{{teachers}}}
+Rooms: {{{rooms}}}
+Subjects: {{{subjects}}}
+Sections: {{{sections}}}
+Time Slots: {{{timeSlots}}}
 
 Constraints:
 *   Each section must have all required subjects scheduled.
@@ -116,7 +124,13 @@ const autoGenerateScheduleFlow = ai.defineFlow(
     outputSchema: AutoGenerateScheduleOutputSchema,
   },
   async input => {
-    const {output} = await autoGenerateSchedulePrompt(input);
+    const {output} = await autoGenerateSchedulePrompt({
+        teachers: JSON.stringify(input.teachers),
+        rooms: JSON.stringify(input.rooms),
+        subjects: JSON.stringify(input.subjects),
+        sections: JSON.stringify(input.sections),
+        timeSlots: JSON.stringify(input.timeSlots),
+    });
     return output!;
   }
 );

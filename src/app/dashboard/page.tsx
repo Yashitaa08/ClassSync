@@ -236,7 +236,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={handleConflictCheck} disabled={!schedule || isCheckingConflicts || !user} className="w-full">
+                <Button onClick={handleConflictCheck} disabled={!schedule || isCheckingConflicts} className="w-full">
                   {isCheckingConflicts ? <Loader2 className="animate-spin" /> : 'Check for Conflicts'}
                   {!isCheckingConflicts && <AlertCircle className="ml-2 h-4 w-4" />}
                 </Button>

@@ -1,20 +1,6 @@
-// src/ai/flows/detect-schedule-conflicts.ts
-'use server';
+'use client';
 
-/**
- * @fileOverview This file defines a Genkit flow for detecting scheduling conflicts.
- *
- * It identifies conflicts such as double-booked rooms or unavailable teachers.
- * The flow takes schedule data as input and returns a list of detected conflicts.
- *
- * @file        detect-schedule-conflicts.ts
- * @exports   detectScheduleConflicts - Function to detect scheduling conflicts.
- * @exports   DetectScheduleConflictsInput - Input type for the detectScheduleConflicts function.
- * @exports   DetectScheduleConflictsOutput - Output type for the detectScheduleConflicts function.
- */
-
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { z } from 'zod';
 
 const DetectScheduleConflictsInputSchema = z.object({
   scheduleData: z
@@ -22,56 +8,84 @@ const DetectScheduleConflictsInputSchema = z.object({
     .describe('The schedule data in JSON format, including classes, teachers, rooms, and timeslots.'),
 });
 
-export type DetectScheduleConflictsInput = z.infer<
-  typeof DetectScheduleConflictsInputSchema
->;
+export type DetectScheduleConflictsInput = z.infer<typeof DetectScheduleConflictsInputSchema>;
 
 const ConflictSchema = z.object({
   type: z.string().describe('The type of conflict (e.g., double-booking, unavailability).'),
   details: z.string().describe('A detailed description of the conflict.'),
   affectedEntities: z
     .array(z.string())
-    .describe('List of entities affected by the conflict (e.g., teacher ID, room ID, class ID).'),
+    .describe('List of entities affected by the conflict (e.g., teacher, room, class).'),
 });
 
 const DetectScheduleConflictsOutputSchema = z.object({
-  conflicts: z
-    .array(ConflictSchema)
-    .describe('An array of detected scheduling conflicts.'),
+  conflicts: z.array(ConflictSchema).describe('An array of detected scheduling conflicts.'),
 });
 
-export type DetectScheduleConflictsOutput = z.infer<
-  typeof DetectScheduleConflictsOutputSchema
->;
+export type DetectScheduleConflictsOutput = z.infer<typeof DetectScheduleConflictsOutputSchema>;
 
 export async function detectScheduleConflicts(
   input: DetectScheduleConflictsInput
 ): Promise<DetectScheduleConflictsOutput> {
-  return detectScheduleConflictsFlow(input);
-}
+  const { scheduleData } = DetectScheduleConflictsInputSchema.parse(input);
 
-const detectScheduleConflictsPrompt = ai.definePrompt({
-  name: 'detectScheduleConflictsPrompt',
-  input: {schema: DetectScheduleConflictsInputSchema},
-  output: {schema: DetectScheduleConflictsOutputSchema},
-  prompt: `You are an expert scheduling assistant. Your job is to analyze the provided schedule data and identify any conflicts, such as double-booked rooms or unavailable teachers.
-
-  Here's the schedule data in JSON format:
-  {{scheduleData}}
-
-  Identify any and all conflicts in the schedule data, and return an array of conflict objects.
-  Each conflict object should include the type of conflict, a detailed description, and a list of affected entities (e.g., teacher ID, room ID, class ID).
-`,
-});
-
-const detectScheduleConflictsFlow = ai.defineFlow(
-  {
-    name: 'detectScheduleConflictsFlow',
-    inputSchema: DetectScheduleConflictsInputSchema,
-    outputSchema: DetectScheduleConflictsOutputSchema,
-  },
-  async input => {
-    const {output} = await detectScheduleConflictsPrompt(input);
-    return output!;
+  let parsed: { schedule: { class: string; teacher: string; room: string; time: string }[] };
+  try {
+    parsed = JSON.parse(scheduleData);
+  } catch {
+    return { conflicts: [{ type: 'invalid_json', details: 'Provided scheduleData is not valid JSON.', affectedEntities: [] }] };
   }
-);
+
+  const conflicts: Array<z.infer<typeof ConflictSchema>> = [];
+
+  const byTeacherTime = new Map<string, { class: string; room: string }[]>();
+  const byRoomTime = new Map<string, { class: string; teacher: string }[]>();
+  const byClassTime = new Map<string, { teacher: string; room: string }[]>();
+
+  for (const item of parsed.schedule || []) {
+    const keyT = `${item.teacher}|${item.time}`;
+    const keyR = `${item.room}|${item.time}`;
+    const keyC = `${item.class}|${item.time}`;
+    if (!byTeacherTime.has(keyT)) byTeacherTime.set(keyT, []);
+    if (!byRoomTime.has(keyR)) byRoomTime.set(keyR, []);
+    if (!byClassTime.has(keyC)) byClassTime.set(keyC, []);
+    byTeacherTime.get(keyT)!.push({ class: item.class, room: item.room });
+    byRoomTime.get(keyR)!.push({ class: item.class, teacher: item.teacher });
+    byClassTime.get(keyC)!.push({ teacher: item.teacher, room: item.room });
+  }
+
+  for (const [key, arr] of byTeacherTime) {
+    if (arr.length > 1) {
+      const [teacher, time] = key.split('|');
+      conflicts.push({
+        type: 'teacher_double_booking',
+        details: `${teacher} is assigned to multiple classes at ${time}.`,
+        affectedEntities: arr.map((a) => `${teacher} -> ${a.class} (${time})`),
+      });
+    }
+  }
+
+  for (const [key, arr] of byRoomTime) {
+    if (arr.length > 1) {
+      const [room, time] = key.split('|');
+      conflicts.push({
+        type: 'room_double_booking',
+        details: `${room} has multiple classes scheduled at ${time}.`,
+        affectedEntities: arr.map((a) => `${room} -> ${a.class} (${time})`),
+      });
+    }
+  }
+
+  for (const [key, arr] of byClassTime) {
+    if (arr.length > 1) {
+      const [klass, time] = key.split('|');
+      conflicts.push({
+        type: 'class_overlap',
+        details: `${klass} has overlapping classes at ${time}.`,
+        affectedEntities: arr.map((a) => `${klass} with ${a.teacher} in ${a.room} (${time})`),
+      });
+    }
+  }
+
+  return DetectScheduleConflictsOutputSchema.parse({ conflicts });
+}

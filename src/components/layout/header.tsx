@@ -75,10 +75,12 @@ const Header = () => {
 
           <nav className="flex items-center gap-2">
             <ModeToggle />
-            <Button variant="secondary" className="hidden sm:inline-flex">
-              Log In
+            <Button asChild variant="secondary" className="hidden sm:inline-flex">
+              <Link href="/login">Log In</Link>
             </Button>
-            <Button className="hidden sm:inline-flex">Sign Up</Button>
+            <Button asChild className="hidden sm:inline-flex">
+              <Link href="/signup">Sign Up</Link>
+            </Button>
           </nav>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 const HeroSection = () => (
   <section className="relative w-full py-20 md:py-32 lg:py-40 bg-background overflow-hidden">
@@ -16,12 +17,14 @@ const HeroSection = () => (
         conflicts and maximize resource utilization.
       </p>
       <div className="mt-10 flex items-center justify-center gap-x-6">
-        <Button size="lg">
-          Get Started
-          <ArrowRight className="ml-2 h-5 w-5" />
+        <Button asChild size="lg">
+          <Link href="/signup">
+            Get Started
+            <ArrowRight className="ml-2 h-5 w-5" />
+          </Link>
         </Button>
-        <Button size="lg" variant="outline">
-          Learn More
+        <Button asChild size="lg" variant="outline">
+          <Link href="/learn-more">Learn More</Link>
         </Button>
       </div>
     </div>

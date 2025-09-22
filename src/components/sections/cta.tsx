@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 const CtaSection = () => (
   <section className="py-16 sm:py-24 bg-background">
@@ -13,9 +14,11 @@ const CtaSection = () => (
           ClassSync.
         </p>
         <div className="mt-8">
-          <Button size="lg" variant="secondary">
-            Get Started For Free
-            <ArrowRight className="ml-2 h-5 w-5" />
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/signup">
+              Get Started For Free
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
           </Button>
         </div>
       </div>

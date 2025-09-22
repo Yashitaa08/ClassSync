@@ -1,11 +1,14 @@
+
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, Menu } from "lucide-react";
+import { BookOpenCheck, Menu, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ModeToggle } from "@/components/mode-toggle";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getAuth, onAuthStateChanged, User } from "firebase/auth";
+import app from "@/lib/firebase";
 
 const navLinks = [
   { href: "#features", label: "Features" },
@@ -15,6 +18,15 @@ const navLinks = [
 
 const Header = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const auth = getAuth(app);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, [auth]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -64,6 +76,12 @@ const Header = () => {
                       {link.label}
                     </Link>
                   ))}
+                   {user && (
+                    <Link href="/dashboard" onClick={() => setIsSheetOpen(false)} className="flex items-center transition-colors hover:text-primary">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        Dashboard
+                    </Link>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>
@@ -75,12 +93,23 @@ const Header = () => {
 
           <nav className="flex items-center gap-2">
             <ModeToggle />
-            <Button asChild variant="secondary" className="hidden sm:inline-flex">
-              <Link href="/login">Log In</Link>
-            </Button>
-            <Button asChild className="hidden sm:inline-flex">
-              <Link href="/signup">Sign Up</Link>
-            </Button>
+            {user ? (
+                 <Button asChild>
+                    <Link href="/dashboard">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        Dashboard
+                    </Link>
+                </Button>
+            ) : (
+                <>
+                <Button asChild variant="secondary" className="hidden sm:inline-flex">
+                  <Link href="/login">Log In</Link>
+                </Button>
+                <Button asChild className="hidden sm:inline-flex">
+                  <Link href="/signup">Sign Up</Link>
+                </Button>
+              </>
+            )}
           </nav>
         </div>
       </div>

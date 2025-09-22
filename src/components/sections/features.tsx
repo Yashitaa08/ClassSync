@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardHeader,
@@ -70,7 +71,9 @@ const FeaturesSection = () => (
             key={feature.title}
             className="flex flex-col items-start p-6 transition-all duration-300 hover:scale-105 hover:shadow-xl"
           >
-            <div className="mb-4">{feature.icon}</div>
+            <div className="mb-4 transition-transform duration-300 group-hover:rotate-6">
+              {feature.icon}
+            </div>
             <CardHeader className="p-0">
               <CardTitle className="font-headline">{feature.title}</CardTitle>
             </CardHeader>

@@ -1,3 +1,4 @@
+
 "use client";
 import Image from "next/image";
 import {
@@ -60,7 +61,7 @@ const CardsSection = () => {
             return (
               <Card
                 key={cardData.title}
-                className="group overflow-hidden flex flex-col"
+                className="group overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-2"
               >
                 <CardHeader>
                   <CardTitle className="font-headline">{cardData.title}</CardTitle>
@@ -74,7 +75,7 @@ const CardsSection = () => {
                         width={600}
                         height={400}
                         data-ai-hint={image.imageHint}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     )}
                   </div>

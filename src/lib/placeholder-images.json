@@ -1,3 +1,23 @@
+
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "class-view",
+      "description": "A calendar view showing a class schedule.",
+      "imageUrl": "https://picsum.photos/seed/101/600/400",
+      "imageHint": "calendar schedule"
+    },
+    {
+      "id": "teacher-view",
+      "description": "A calendar view showing a teacher's schedule.",
+      "imageUrl": "https://picsum.photos/seed/102/600/400",
+      "imageHint": "teacher planning"
+    },
+    {
+      "id": "room-view",
+      "description": "A calendar view showing a room's booking schedule.",
+      "imageUrl": "https://picsum.photos/seed/103/600/400",
+      "imageHint": "classroom empty"
+    }
+  ]
 }

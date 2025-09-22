@@ -22,7 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle, ArrowRight, Edit } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Header from '@/components/layout/header';
@@ -31,36 +31,49 @@ import Footer from '@/components/layout/footer';
 // Mock data - in a real app, this would come from a database
 const mockScheduleInput: AutoGenerateScheduleInput = {
     teachers: [
-        { id: 't1', name: 'Mr. Smith', availability: [{ day: 'Monday', slots: [1, 2] }, { day: 'Wednesday', slots: [1] }] },
-        { id: 't2', name: 'Ms. Johnson', availability: [{ day: 'Tuesday', slots: [1, 2] }, { day: 'Thursday', slots: [2] }] },
+        { id: 't1', name: 'Mr. Smith', availability: [{ day: 'Monday', slots: [1, 2] }, { day: 'Wednesday', slots: [1, 2] }, { day: 'Friday', slots: [1] }] },
+        { id: 't2', name: 'Ms. Johnson', availability: [{ day: 'Tuesday', slots: [1, 2] }, { day: 'Thursday', slots: [1, 2] }] },
+        { id: 't3', name: 'Dr. Lee', availability: [{ day: 'Monday', slots: [3] }, { day: 'Wednesday', slots: [3] }, { day: 'Friday', slots: [2, 3] }] },
     ],
     rooms: [
         { id: 'r1', name: 'Room 101', capacity: 30 },
         { id: 'r2', name: 'Room 102', capacity: 25 },
+        { id: 'r3', name: 'Science Lab A', capacity: 20 },
     ],
     subjects: [
-        { id: 's1', name: 'Math', teacherId: 't1', duration: 1 },
-        { id: 's2', name: 'Science', teacherId: 't2', duration: 1 },
-        { id: 's3', name: 'History', teacherId: 't1', duration: 1 },
+        { id: 's1', name: 'Algebra II', teacherId: 't1', duration: 1 },
+        { id: 's2', name: 'Chemistry', teacherId: 't2', duration: 1 },
+        { id: 's3', name: 'World History', teacherId: 't1', duration: 1 },
+        { id: 's4', name: 'Physics', teacherId: 't3', duration: 1 },
+        { id: 's5', name: 'Literature', teacherId: 't2', duration: 1 },
     ],
     sections: [
-        { id: 'secA', name: 'Section A', studentCount: 28, subjectIds: ['s1', 's2'] },
-        { id: 'secB', name: 'Section B', studentCount: 22, subjectIds: ['s2', 's3'] },
+        { id: 'secA', name: 'Section A', studentCount: 28, subjectIds: ['s1', 's2', 's5'] },
+        { id: 'secB', name: 'Section B', studentCount: 22, subjectIds: ['s2', 's3', 's4'] },
+        { id: 'secC', name: 'Section C', studentCount: 18, subjectIds: ['s1', 's4', 's5'] },
     ],
     timeSlots: [
-        { id: 1, day: 'Monday', time: '9:00 AM' },
+        { id: 1, day: 'Monday', time: '09:00 AM' },
         { id: 2, day: 'Monday', time: '10:00 AM' },
-        { id: 3, day: 'Tuesday', time: '9:00 AM' },
-        { id: 4, day: 'Tuesday', time: '10:00 AM' },
-        { id: 5, day: 'Wednesday', time: '9:00 AM' },
+        { id: 3, day: 'Monday', time: '11:00 AM' },
+        { id: 4, day: 'Tuesday', time: '09:00 AM' },
+        { id: 5, day: 'Tuesday', time: '10:00 AM' },
+        { id: 6, day: 'Wednesday', time: '09:00 AM' },
+        { id: 7, day: 'Wednesday', time: '10:00 AM' },
+        { id: 8, day: 'Wednesday', time: '11:00 AM' },
+        { id: 9, day: 'Thursday', time: '09:00 AM' },
+        { id: 10, day: 'Thursday', time: '10:00 AM' },
+        { id: 11, day: 'Friday', time: '09:00 AM' },
+        { id: 12, day: 'Friday', time: '10:00 AM' },
+        { id: 13, day: 'Friday', time: '11:00 AM' },
     ],
 };
 
 // Example of a schedule with a conflict for testing
 const conflictingScheduleForTesting = {
     "schedule": [
-        { "class": "Section A", "teacher": "Mr. Smith", "room": "Room 101", "time": "Monday 9:00 AM" },
-        { "class": "Section B", "teacher": "Mr. Smith", "room": "Room 102", "time": "Monday 9:00 AM" }
+        { "class": "Section A", "teacher": "Mr. Smith", "room": "Room 101", "time": "Monday 09:00 AM" },
+        { "class": "Section B", "teacher": "Mr. Smith", "room": "Room 102", "time": "Monday 09:00 AM" }
     ]
 }
 
@@ -98,6 +111,8 @@ export default function DashboardPage() {
     setConflicts(null);
     try {
       const result = await autoGenerateSchedule(mockScheduleInput);
+      // Sort schedule by time
+      result.schedule.sort((a, b) => a.time.localeCompare(b.time));
       setSchedule(result);
     } catch (e) {
       setError('Failed to generate schedule. Please try again.');
@@ -114,7 +129,7 @@ export default function DashboardPage() {
     setConflicts(null);
     try {
       // To test the conflict UI, you can uncomment the line below
-      // const scheduleData = conflictingScheduleForTesting;
+      // const scheduleData = { schedule: conflictingScheduleForTesting.schedule };
       const scheduleData = schedule;
 
       const input: DetectScheduleConflictsInput = {
@@ -142,7 +157,7 @@ export default function DashboardPage() {
 
     return (
          <div className="space-y-4">
-            {Object.entries(groupedData).map(([key, items]) => (
+            {Object.keys(groupedData).sort().map((key) => (
                 <Card key={key}>
                     <CardHeader>
                         <CardTitle className="capitalize">{view}: {key}</CardTitle>
@@ -155,15 +170,24 @@ export default function DashboardPage() {
                                     <TableHead>Class</TableHead>
                                     <TableHead>Teacher</TableHead>
                                     <TableHead>Room</TableHead>
+                                    {userRole === 'Admin' && <TableHead className="text-right">Actions</TableHead>}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {items.sort((a,b) => a.time.localeCompare(b.time)).map((item, index) => (
+                                {groupedData[key].map((item: any, index: number) => (
                                     <TableRow key={index}>
                                         <TableCell>{item.time}</TableCell>
                                         <TableCell>{item.class}</TableCell>
                                         <TableCell>{item.teacher}</TableCell>
                                         <TableCell>{item.room}</TableCell>
+                                        {userRole === 'Admin' && (
+                                            <TableCell className="text-right">
+                                                <Button variant="ghost" size="icon">
+                                                    <Edit className="h-4 w-4" />
+                                                    <span className="sr-only">Adjust</span>
+                                                </Button>
+                                            </TableCell>
+                                        )}
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -198,7 +222,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={handleGenerateSchedule} disabled={isLoading} className="w-full">
+                <Button onClick={handleGenerateSchedule} disabled={isLoading || userRole !== 'Admin'} className="w-full">
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Generate Schedule'}
                   {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
                 </Button>
@@ -213,7 +237,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={handleConflictCheck} disabled={!schedule || isCheckingConflicts} className="w-full">
+                <Button onClick={handleConflictCheck} disabled={!schedule || isCheckingConflicts || userRole !== 'Admin'} className="w-full">
                   {isCheckingConflicts ? <Loader2 className="animate-spin" /> : 'Check for Conflicts'}
                   {!isCheckingConflicts && <AlertCircle className="ml-2 h-4 w-4" />}
                 </Button>
@@ -242,7 +266,6 @@ export default function DashboardPage() {
                   </TabsList>
                   <TabsContent value="class" className="mt-4">{renderScheduleTable(schedule.schedule, 'class')}</TabsContent>
                   <TabsContent value="teacher" className="mt-4">{renderScheduleTable(schedule.schedule, 'teacher')}</TabsContent>
-
                   <TabsContent value="room" className="mt-4">{renderScheduleTable(schedule.schedule, 'room')}</TabsContent>
                 </Tabs>
               </CardContent>
@@ -262,7 +285,7 @@ export default function DashboardPage() {
                 </CardTitle>
                 <CardDescription>
                   {conflicts.conflicts.length > 0
-                    ? `Found ${conflicts.conflicts.length} conflict(s).`
+                    ? `Found ${conflicts.conflicts.length} conflict(s). Review the details below.`
                     : 'No conflicts found! The schedule is valid.'}
                 </CardDescription>
               </CardHeader>

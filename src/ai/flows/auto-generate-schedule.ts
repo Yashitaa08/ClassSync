@@ -193,12 +193,14 @@ export async function autoGenerateSchedule(
 
   // Sort by day/time for consistency
   scheduled.sort((a, b) => {
-    const [dayA, timeA] = a.time.split(' ');
-    const [dayB, timeB] = b.time.split(' ');
+    const [dayA, ...restA] = a.time.split(' ');
+    const [dayB, ...restB] = b.time.split(' ');
+    const timeA = restA.join(' ').trim();
+    const timeB = restB.join(' ').trim();
     const dayIdx = (d: string) => daysOrder.indexOf(d);
     const cmpDay = dayIdx(dayA) - dayIdx(dayB);
     if (cmpDay !== 0) return cmpDay;
-    return parseTime(timeA + ' ' + (timeA.includes('AM') || timeA.includes('PM') ? '' : '')) - parseTime(timeB + ' ' + (timeB.includes('AM') || timeB.includes('PM') ? '' : ''));
+    return parseTime(timeA) - parseTime(timeB);
   });
 
   const output: AutoGenerateScheduleOutput = { schedule: scheduled };

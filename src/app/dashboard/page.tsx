@@ -54,6 +54,14 @@ const mockScheduleInput: AutoGenerateScheduleInput = {
     ],
 };
 
+// Example of a schedule with a conflict for testing
+const conflictingScheduleForTesting = {
+    "schedule": [
+        { "class": "Section A", "teacher": "Mr. Smith", "room": "Room 101", "time": "Monday 9:00 AM" },
+        { "class": "Section B", "teacher": "Mr. Smith", "room": "Room 102", "time": "Monday 9:00 AM" }
+    ]
+}
+
 export default function DashboardPage() {
   const [schedule, setSchedule] = useState<AutoGenerateScheduleOutput | null>(null);
   const [conflicts, setConflicts] = useState<DetectScheduleConflictsOutput | null>(null);
@@ -83,8 +91,12 @@ export default function DashboardPage() {
     setError(null);
     setConflicts(null);
     try {
+      // To test the conflict UI, you can uncomment the line below
+      // const scheduleData = conflictingScheduleForTesting.schedule;
+      const scheduleData = schedule.schedule;
+
       const input: DetectScheduleConflictsInput = {
-        scheduleData: JSON.stringify(schedule.schedule),
+        scheduleData: JSON.stringify(scheduleData),
       };
       const result = await detectScheduleConflicts(input);
       setConflicts(result);
@@ -124,7 +136,7 @@ export default function DashboardPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {items.map((item, index) => (
+                                {items.sort((a,b) => a.time.localeCompare(b.time)).map((item, index) => (
                                     <TableRow key={index}>
                                         <TableCell>{item.time}</TableCell>
                                         <TableCell>{item.class}</TableCell>
@@ -156,7 +168,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            <Card>
+            <Card className="transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
               <CardHeader>
                 <CardTitle>Automatic Schedule Generation</CardTitle>
                 <CardDescription>
@@ -171,7 +183,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
               <CardHeader>
                 <CardTitle>Conflict Detection</CardTitle>
                 <CardDescription>
@@ -201,14 +213,14 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <Tabs defaultValue="class">
-                  <TabsList>
+                  <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="class">By Class</TabsTrigger>
                     <TabsTrigger value="teacher">By Teacher</TabsTrigger>
                     <TabsTrigger value="room">By Room</TabsTrigger>
                   </TabsList>
-                  <TabsContent value="class">{renderScheduleTable(schedule.schedule, 'class')}</TabsContent>
-                  <TabsContent value="teacher">{renderScheduleTable(schedule.schedule, 'teacher')}</TabsContent>
-                  <TabsContent value="room">{renderScheduleTable(schedule.schedule, 'room')}</TabsContent>
+                  <TabsContent value="class" className="mt-4">{renderScheduleTable(schedule.schedule, 'class')}</TabsContent>
+                  <TabsContent value="teacher" className="mt-4">{renderScheduleTable(schedule.schedule, 'teacher')}</TabsContent>
+                  <TabsContent value="room" className="mt-4">{renderScheduleTable(schedule.schedule, 'room')}</TabsContent>
                 </Tabs>
               </CardContent>
             </Card>
@@ -233,12 +245,20 @@ export default function DashboardPage() {
               </CardHeader>
               {conflicts.conflicts.length > 0 && (
                 <CardContent>
-                  <ul className="space-y-2">
+                  <ul className="space-y-4">
                     {conflicts.conflicts.map((conflict, index) => (
-                      <li key={index} className="p-3 bg-muted rounded-md">
-                        <p className="font-semibold">{conflict.type}</p>
-                        <p className="text-sm text-muted-foreground">{conflict.details}</p>
-                        <p className="text-xs mt-1">Affected: {conflict.affectedEntities.join(', ')}</p>
+                      <li key={index} className="p-4 bg-muted rounded-lg border border-destructive/50">
+                        <div className="flex items-start gap-3">
+                          <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                          <div className="flex-grow">
+                            <p className="font-semibold text-foreground">{conflict.type}</p>
+                            <p className="text-sm text-muted-foreground">{conflict.details}</p>
+                            <p className="text-xs mt-2 text-muted-foreground">
+                                <span className="font-medium text-foreground">Affected: </span> 
+                                {conflict.affectedEntities.join(', ')}
+                            </p>
+                          </div>
+                        </div>
                       </li>
                     ))}
                   </ul>

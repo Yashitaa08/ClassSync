@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -100,10 +99,10 @@ export default function CalendarPage() {
             </CardHeader>
             <CardContent>
               <div className="border rounded-lg overflow-hidden">
-                <Table>
+                <Table className="text-xs md:text-sm">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[100px]">Time</TableHead>
+                      <TableHead className="w-[84px] md:w-[100px]">Time</TableHead>
                       {daysOfWeek.map((day) => (
                         <TableHead key={day}>{day}</TableHead>
                       ))}
@@ -112,15 +111,15 @@ export default function CalendarPage() {
                   <TableBody>
                     {timeSlots.map((time) => (
                       <TableRow key={time}>
-                        <TableCell className="font-medium">{time}</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{time}</TableCell>
                         {daysOfWeek.map((day) => (
-                          <TableCell key={day} className="h-24 align-top p-2">
+                          <TableCell key={day} className="h-20 md:h-24 align-top p-2">
                              <div className="space-y-1">
                                 {getFilteredScheduledItem(day, time).map((item, index) => (
-                                <div key={index} className="bg-muted p-2 rounded-md text-xs">
-                                    <p className="font-semibold">{item.class}</p>
-                                    <p>{item.teacher}</p>
-                                    <p className="text-muted-foreground">{item.room}</p>
+                                <div key={index} className="bg-muted p-2 rounded-md text-[10px] md:text-xs">
+                                    <p className="font-semibold truncate">{item.class}</p>
+                                    <p className="truncate">{item.teacher}</p>
+                                    <p className="text-muted-foreground truncate">{item.room}</p>
                                 </div>
                                 ))}
                             </div>

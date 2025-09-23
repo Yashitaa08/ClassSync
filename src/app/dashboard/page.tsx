@@ -191,6 +191,7 @@ export default function DashboardPage() {
                         <CardTitle className="capitalize">{view}: {key}</CardTitle>
                     </CardHeader>
                     <CardContent>
+                        <div className="w-full overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -218,6 +219,7 @@ export default function DashboardPage() {
                                 ))}
                             </TableBody>
                         </Table>
+                        </div>
                     </CardContent>
                 </Card>
             ))}
@@ -284,8 +286,8 @@ export default function DashboardPage() {
                 <CardDescription>Here is the optimized schedule. You can view it by class, teacher, or room.</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="flex justify-end gap-2 mb-4">
-                  <Button variant="outline" onClick={() => {
+                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                  <Button className="w-full sm:w-auto" variant="outline" onClick={() => {
                     if (!schedule) return;
                     const headers = ['class','teacher','room','time'];
                     const rows = schedule.schedule.map((s) => headers.map((h) => (s as any)[h]));
@@ -298,7 +300,7 @@ export default function DashboardPage() {
                     a.click();
                     URL.revokeObjectURL(url);
                   }}>Export CSV</Button>
-                  <Button variant="secondary" onClick={() => {
+                  <Button className="w-full sm:w-auto" variant="secondary" onClick={() => {
                     if (!schedule) return;
                     navigator.clipboard.writeText(JSON.stringify(schedule, null, 2));
                   }}>Copy JSON</Button>

@@ -69,9 +69,9 @@ export default function ImportPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <Textarea value={rawText} onChange={(e) => setRawText(e.target.value)} rows={12} />
-                <div className="flex gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <Button onClick={handleParse}>Parse</Button>
-                  <label className="ml-auto">
+                  <label className="sm:ml-auto">
                     <Input type="file" accept=".csv,.json" onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
@@ -93,7 +93,7 @@ export default function ImportPage() {
                 {parsed ? (
                   parsed.headers.length ? (
                     <>
-                      <div className="border rounded-md overflow-hidden">
+                      <div className="border rounded-md overflow-x-auto">
                         <Table>
                           <TableHeader>
                             <TableRow>

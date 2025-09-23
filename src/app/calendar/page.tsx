@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -72,11 +71,11 @@ export default function CalendarPage() {
 
           <Card>
             <CardHeader>
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle>Calendar View</CardTitle>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center">
                   <Select value={view} onValueChange={(value) => { setView(value as ViewType); setFilter('all'); }}>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                       <SelectValue placeholder="View by" />
                     </SelectTrigger>
                     <SelectContent>
@@ -86,7 +85,7 @@ export default function CalendarPage() {
                     </SelectContent>
                   </Select>
                    <Select value={filter} onValueChange={setFilter}>
-                    <SelectTrigger className="w-[220px]">
+                    <SelectTrigger className="w-full sm:w-[220px]">
                       <SelectValue placeholder="Filter..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -99,7 +98,7 @@ export default function CalendarPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="border rounded-lg overflow-hidden">
+              <div className="border rounded-lg overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>

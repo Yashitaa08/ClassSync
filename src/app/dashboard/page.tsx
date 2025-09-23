@@ -104,6 +104,33 @@ export default function DashboardPage() {
 
   const userRole = getUserRole(user?.email || null);
 
+  const [editOpen, setEditOpen] = useState(false);
+  const [editItem, setEditItem] = useState<{ class: string; teacher: string; room: string; time: string } | null>(null);
+  const [editRoom, setEditRoom] = useState<string>('');
+  const [editTime, setEditTime] = useState<string>('');
+
+  const timeOptions = mockScheduleInput.timeSlots.map((t) => `${t.day} ${t.time}`);
+  const roomOptions = mockScheduleInput.rooms.map((r) => r.name);
+
+  function onAdjust(item: { class: string; teacher: string; room: string; time: string }) {
+    setEditItem(item);
+    setEditRoom(item.room);
+    setEditTime(item.time);
+    setEditOpen(true);
+  }
+
+  function saveAdjustment() {
+    if (!schedule || !editItem) return;
+    const idx = schedule.schedule.findIndex(
+      (s) => s.class === editItem.class && s.teacher === editItem.teacher && s.room === editItem.room && s.time === editItem.time
+    );
+    if (idx >= 0) {
+      const next = [...schedule.schedule];
+      next[idx] = { ...next[idx], room: editRoom, time: editTime };
+      setSchedule({ schedule: next });
+    }
+    setEditOpen(false);
+  }
 
   const handleGenerateSchedule = async () => {
     setIsLoading(true);

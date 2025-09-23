@@ -21,7 +21,9 @@ const navLinks = [
   { href: "#features", label: "Features" },
   { href: "#viewer", label: "Viewer" },
   { href: "#chat", label: "Chat" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/import", label: "Import" },
 ];
 
 const getUserRole = (email: string | null) => {
@@ -98,18 +100,6 @@ const Header = () => {
                       {link.label}
                     </Link>
                   ))}
-                   {user && (
-                    <>
-                      <Link href="/dashboard" onClick={() => setIsSheetOpen(false)} className="flex items-center transition-colors hover:text-primary">
-                          <LayoutDashboard className="mr-2 h-4 w-4" />
-                          Dashboard
-                      </Link>
-                      <Link href="/calendar" onClick={() => setIsSheetOpen(false)} className="flex items-center transition-colors hover:text-primary">
-                          <Calendar className="mr-2 h-4 w-4" />
-                          Calendar
-                      </Link>
-                    </>
-                  )}
                 </div>
               </SheetContent>
             </Sheet>

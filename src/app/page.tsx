@@ -5,6 +5,8 @@ import CardsSection from "@/components/sections/cards-section";
 import CtaSection from "@/components/sections/cta";
 import Footer from "@/components/layout/footer";
 import ChatSection from "@/components/sections/chat-section";
+import StatsSection from "@/components/sections/stats";
+import NotificationsSection from "@/components/sections/notifications";
 
 export default function Home() {
   return (

@@ -16,14 +16,14 @@ const HeroSection = () => (
         ClassSync automatically plans and organizes class schedules to eliminate
         conflicts and maximize resource utilization.
       </p>
-      <div className="mt-10 flex items-center justify-center gap-x-6">
-        <Button asChild size="lg">
+      <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
+        <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href="/signup">
             Get Started
             <ArrowRight className="ml-2 h-5 w-5" />
           </Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
+        <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
           <Link href="/learn-more">Learn More</Link>
         </Button>
       </div>

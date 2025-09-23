@@ -23,6 +23,7 @@ const navLinks = [
   { href: "#chat", label: "Chat" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/attendance", label: "Attendance" },
   { href: "/import", label: "Import" },
 ];
 

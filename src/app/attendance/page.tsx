@@ -114,6 +114,14 @@ export default function AttendancePage() {
     return true;
   });
 
+  const datesForSection = useMemo(() => {
+    const fromStore = Object.keys(store)
+      .filter((k) => k.endsWith(`|${section}`))
+      .map((k) => k.split('|')[0]);
+    const set = new Set<string>([date, ...fromStore]);
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [store, section, date]);
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
@@ -173,9 +181,24 @@ export default function AttendancePage() {
                     <Button className="w-full sm:w-auto" onClick={exportCSV}>Export CSV</Button>
                     <Button className="w-full sm:w-auto" variant="secondary" onClick={() => navigator.clipboard.writeText(JSON.stringify({ date, section, record }, null, 2))}>Copy JSON</Button>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+            </div>
+            <div className="space-y-2">
+              <Label>Saved Dates</Label>
+              <div className="flex flex-wrap gap-2">
+                {datesForSection.map((d) => {
+                  const rec = store[makeKey(d, section)];
+                  const pc = rec ? Object.values(rec).filter(Boolean).length : 0;
+                  return (
+                    <Button key={d} size="sm" variant={d === date ? 'default' : 'outline'} onClick={() => setDate(d)}>
+                      {d}
+                      <span className="ml-2 text-xs opacity-80">{pc}/{students.length}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
             <Card className="lg:col-span-2">
               <CardHeader>

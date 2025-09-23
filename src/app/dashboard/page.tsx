@@ -169,7 +169,7 @@ export default function DashboardPage() {
                                     <TableHead>Class</TableHead>
                                     <TableHead>Teacher</TableHead>
                                     <TableHead>Room</TableHead>
-                                    {userRole === 'Admin' && <TableHead className="text-right">Actions</TableHead>}
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>

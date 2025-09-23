@@ -284,6 +284,25 @@ export default function DashboardPage() {
                 <CardDescription>Here is the optimized schedule. You can view it by class, teacher, or room.</CardDescription>
               </CardHeader>
               <CardContent>
+                <div className="flex justify-end gap-2 mb-4">
+                  <Button variant="outline" onClick={() => {
+                    if (!schedule) return;
+                    const headers = ['class','teacher','room','time'];
+                    const rows = schedule.schedule.map((s) => headers.map((h) => (s as any)[h]));
+                    const csv = [headers.join(','), ...rows.map((r) => r.map((v) => String(v)).join(','))].join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'schedule.csv';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}>Export CSV</Button>
+                  <Button variant="secondary" onClick={() => {
+                    if (!schedule) return;
+                    navigator.clipboard.writeText(JSON.stringify(schedule, null, 2));
+                  }}>Copy JSON</Button>
+                </div>
                 <Tabs defaultValue="class">
                   <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="class">By Class</TabsTrigger>

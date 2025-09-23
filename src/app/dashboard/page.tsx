@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -23,6 +22,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Loader2, AlertCircle, CheckCircle, ArrowRight, Edit } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Header from '@/components/layout/header';
@@ -103,6 +104,33 @@ export default function DashboardPage() {
 
   const userRole = getUserRole(user?.email || null);
 
+  const [editOpen, setEditOpen] = useState(false);
+  const [editItem, setEditItem] = useState<{ class: string; teacher: string; room: string; time: string } | null>(null);
+  const [editRoom, setEditRoom] = useState<string>('');
+  const [editTime, setEditTime] = useState<string>('');
+
+  const timeOptions = mockScheduleInput.timeSlots.map((t) => `${t.day} ${t.time}`);
+  const roomOptions = mockScheduleInput.rooms.map((r) => r.name);
+
+  function onAdjust(item: { class: string; teacher: string; room: string; time: string }) {
+    setEditItem(item);
+    setEditRoom(item.room);
+    setEditTime(item.time);
+    setEditOpen(true);
+  }
+
+  function saveAdjustment() {
+    if (!schedule || !editItem) return;
+    const idx = schedule.schedule.findIndex(
+      (s) => s.class === editItem.class && s.teacher === editItem.teacher && s.room === editItem.room && s.time === editItem.time
+    );
+    if (idx >= 0) {
+      const next = [...schedule.schedule];
+      next[idx] = { ...next[idx], room: editRoom, time: editTime };
+      setSchedule({ schedule: next });
+    }
+    setEditOpen(false);
+  }
 
   const handleGenerateSchedule = async () => {
     setIsLoading(true);
@@ -170,7 +198,7 @@ export default function DashboardPage() {
                                     <TableHead>Class</TableHead>
                                     <TableHead>Teacher</TableHead>
                                     <TableHead>Room</TableHead>
-                                    {userRole === 'Admin' && <TableHead className="text-right">Actions</TableHead>}
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -180,14 +208,12 @@ export default function DashboardPage() {
                                         <TableCell>{item.class}</TableCell>
                                         <TableCell>{item.teacher}</TableCell>
                                         <TableCell>{item.room}</TableCell>
-                                        {userRole === 'Admin' && (
-                                            <TableCell className="text-right">
-                                                <Button variant="ghost" size="icon">
-                                                    <Edit className="h-4 w-4" />
-                                                    <span className="sr-only">Adjust</span>
-                                                </Button>
-                                            </TableCell>
-                                        )}
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" onClick={() => onAdjust(item)}>
+                                                <Edit className="h-4 w-4" />
+                                                <span className="sr-only">Adjust</span>
+                                            </Button>
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -222,7 +248,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={handleGenerateSchedule} disabled={isLoading || !user} className="w-full">
+                <Button onClick={handleGenerateSchedule} disabled={isLoading} className="w-full">
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Generate Schedule'}
                   {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
                 </Button>
@@ -237,7 +263,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={handleConflictCheck} disabled={!schedule || isCheckingConflicts || !user} className="w-full">
+                <Button onClick={handleConflictCheck} disabled={!schedule || isCheckingConflicts} className="w-full">
                   {isCheckingConflicts ? <Loader2 className="animate-spin" /> : 'Check for Conflicts'}
                   {!isCheckingConflicts && <AlertCircle className="ml-2 h-4 w-4" />}
                 </Button>
@@ -258,6 +284,25 @@ export default function DashboardPage() {
                 <CardDescription>Here is the optimized schedule. You can view it by class, teacher, or room.</CardDescription>
               </CardHeader>
               <CardContent>
+                <div className="flex justify-end gap-2 mb-4">
+                  <Button variant="outline" onClick={() => {
+                    if (!schedule) return;
+                    const headers = ['class','teacher','room','time'];
+                    const rows = schedule.schedule.map((s) => headers.map((h) => (s as any)[h]));
+                    const csv = [headers.join(','), ...rows.map((r) => r.map((v) => String(v)).join(','))].join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'schedule.csv';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}>Export CSV</Button>
+                  <Button variant="secondary" onClick={() => {
+                    if (!schedule) return;
+                    navigator.clipboard.writeText(JSON.stringify(schedule, null, 2));
+                  }}>Copy JSON</Button>
+                </div>
                 <Tabs defaultValue="class">
                   <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="class">By Class</TabsTrigger>
@@ -315,6 +360,56 @@ export default function DashboardPage() {
         </div>
       </main>
       <Footer />
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Adjust Schedule Item</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm text-muted-foreground">Class</p>
+              <p className="font-medium">{editItem?.class}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Teacher</p>
+              <p className="font-medium">{editItem?.teacher}</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm mb-2">Room</p>
+                <Select value={editRoom} onValueChange={setEditRoom}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select room" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roomOptions.map((r) => (
+                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <p className="text-sm mb-2">Time</p>
+                <Select value={editTime} onValueChange={setEditTime}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select time" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {timeOptions.map((t) => (
+                      <SelectItem key={t} value={t}>{t}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={saveAdjustment}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

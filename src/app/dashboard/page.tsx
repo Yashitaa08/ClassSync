@@ -191,7 +191,7 @@ export default function DashboardPage() {
                         <CardTitle className="capitalize">{view}: {key}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <Table>
+                        <Table className="text-xs md:text-sm">
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Time</TableHead>
@@ -204,10 +204,10 @@ export default function DashboardPage() {
                             <TableBody>
                                 {groupedData[key].map((item: any, index: number) => (
                                     <TableRow key={index}>
-                                        <TableCell>{item.time}</TableCell>
-                                        <TableCell>{item.class}</TableCell>
-                                        <TableCell>{item.teacher}</TableCell>
-                                        <TableCell>{item.room}</TableCell>
+                                        <TableCell className="whitespace-nowrap">{item.time}</TableCell>
+                                        <TableCell className="truncate max-w-[120px] md:max-w-none">{item.class}</TableCell>
+                                        <TableCell className="truncate max-w-[120px] md:max-w-none">{item.teacher}</TableCell>
+                                        <TableCell className="truncate max-w-[120px] md:max-w-none">{item.room}</TableCell>
                                         <TableCell className="text-right">
                                             <Button variant="ghost" size="icon" onClick={() => onAdjust(item)}>
                                                 <Edit className="h-4 w-4" />

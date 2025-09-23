@@ -179,14 +179,12 @@ export default function DashboardPage() {
                                         <TableCell>{item.class}</TableCell>
                                         <TableCell>{item.teacher}</TableCell>
                                         <TableCell>{item.room}</TableCell>
-                                        {userRole === 'Admin' && (
-                                            <TableCell className="text-right">
-                                                <Button variant="ghost" size="icon">
-                                                    <Edit className="h-4 w-4" />
-                                                    <span className="sr-only">Adjust</span>
-                                                </Button>
-                                            </TableCell>
-                                        )}
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" onClick={() => onAdjust(item)}>
+                                                <Edit className="h-4 w-4" />
+                                                <span className="sr-only">Adjust</span>
+                                            </Button>
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

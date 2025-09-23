@@ -15,6 +15,12 @@ import { Switch } from '@/components/ui/switch';
 const sections = ['Section A', 'Section B', 'Section C'] as const;
 type Section = typeof sections[number];
 
+const teacherBySection: Record<Section, string> = {
+  'Section A': 'Mr. Smith',
+  'Section B': 'Ms. Johnson',
+  'Section C': 'Dr. Lee',
+};
+
 interface Student {
   id: string;
   name: string;
@@ -68,6 +74,7 @@ export default function AttendancePage() {
 
   const key = makeKey(date, section);
   const students = studentsBySection[section];
+  const teacher = teacherBySection[section];
   const record: AttendanceRecord = useMemo(() => (
     store[key] ?? Object.fromEntries(students.map(s => [s.id, false]))
   ), [store, key, students]);
@@ -96,8 +103,8 @@ export default function AttendancePage() {
   }
 
   function exportCSV() {
-    const headers = ['date','section','rollNo','student','present'];
-    const rows = students.map(s => [date, section, s.rollNo, s.name, record[s.id] ? 'yes' : 'no']);
+    const headers = ['date','section','teacher','rollNo','student','present'];
+    const rows = students.map(s => [date, section, teacher, s.rollNo, s.name, record[s.id] ? 'yes' : 'no']);
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -179,7 +186,7 @@ export default function AttendancePage() {
                   </div>
                   <div className="flex items-end gap-2 sm:col-span-2">
                     <Button className="w-full sm:w-auto" onClick={exportCSV}>Export CSV</Button>
-                    <Button className="w-full sm:w-auto" variant="secondary" onClick={() => navigator.clipboard.writeText(JSON.stringify({ date, section, record }, null, 2))}>Copy JSON</Button>
+                    <Button className="w-full sm:w-auto" variant="secondary" onClick={() => navigator.clipboard.writeText(JSON.stringify({ date, section, teacher, record }, null, 2))}>Copy JSON</Button>
                   </div>
             </div>
             <div className="space-y-2">
@@ -203,7 +210,7 @@ export default function AttendancePage() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle>Students</CardTitle>
-                <CardDescription>{section} · {date}</CardDescription>
+                <CardDescription>{section} · {date} · Teacher: {teacher}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="w-full overflow-x-auto">
@@ -245,7 +252,7 @@ export default function AttendancePage() {
             <Card>
               <CardHeader>
                 <CardTitle>Summary</CardTitle>
-                <CardDescription>Overview for {section} on {date}</CardDescription>
+                <CardDescription>Overview for {section} on {date} — {teacher}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

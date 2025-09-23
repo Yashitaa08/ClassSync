@@ -100,6 +100,12 @@ const Header = () => {
                       {link.label}
                     </Link>
                   ))}
+                  {!user && (
+                    <>
+                      <Link href="/login" onClick={() => setIsSheetOpen(false)} className="transition-colors hover:text-primary">Log In</Link>
+                      <Link href="/signup" onClick={() => setIsSheetOpen(false)} className="transition-colors hover:text-primary">Sign Up</Link>
+                    </>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>
